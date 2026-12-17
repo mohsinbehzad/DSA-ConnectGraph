@@ -1,9 +1,10 @@
 #pragma once
 // LRU cache: hash map (O(1) lookup) + hand-written doubly linked list
 // (O(1) move-to-front and evict-from-back). get/put are O(1).
-#include <unordered_map>
 #include <utility>
 #include <vector>
+
+#include "HashTable.h"
 
 template <typename K, typename V>
 class LRUCache {
@@ -14,7 +15,7 @@ class LRUCache {
         Node* next = nullptr;
     };
     size_t cap_;
-    std::unordered_map<K, Node*> map_;
+    HashMap<K, Node*> map_;
     Node* head_;  // sentinel: most recent is head_->next
     Node* tail_;  // sentinel: least recent is tail_->prev
 
@@ -45,9 +46,9 @@ public:
     LRUCache& operator=(const LRUCache&) = delete;
 
     bool get(const K& key, V& out) {
-        auto it = map_.find(key);
-        if (it == map_.end()) return false;
-        Node* n = it->second;
+        Node** found = map_.find(key);
+        if (!found) return false;
+        Node* n = *found;
         unlink(n);
         pushFront(n);
         out = n->value;
@@ -55,9 +56,8 @@ public:
     }
 
     void put(const K& key, V value) {
-        auto it = map_.find(key);
-        if (it != map_.end()) {
-            Node* n = it->second;
+        if (Node** found = map_.find(key)) {
+            Node* n = *found;
             n->value = std::move(value);
             unlink(n);
             pushFront(n);

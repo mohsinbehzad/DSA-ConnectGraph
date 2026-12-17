@@ -7,8 +7,9 @@
 #include <algorithm>
 #include <map>
 #include <string>
-#include <unordered_set>
 #include <vector>
+
+#include "HashTable.h"
 
 class Trie {
     struct Node {
@@ -18,10 +19,10 @@ class Trie {
     };
     std::vector<Node> nodes_{1};
 
-    void dfsIds(int node, size_t limit, std::vector<int>& out, std::unordered_set<int>& seen) const {
+    void dfsIds(int node, size_t limit, std::vector<int>& out, HashSet<int>& seen) const {
         if (out.size() >= limit) return;
         for (int id : nodes_[node].ids) {
-            if (seen.insert(id).second) {
+            if (seen.insert(id)) {
                 out.push_back(id);
                 if (out.size() >= limit) return;
             }
@@ -68,7 +69,7 @@ public:
             cur = it->second;
         }
         std::vector<int> out;
-        std::unordered_set<int> seen;
+        HashSet<int> seen;
         dfsIds(cur, limit, out, seen);
         return out;
     }
