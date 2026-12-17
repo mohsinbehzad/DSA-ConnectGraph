@@ -1,0 +1,12 @@
+# compiled programs
+/connectgraph
+/connectgraph_web
+/*_test
+*.dSYM/
+
+# saved network (personal data, created when the program runs)
+/connectgraph_data.txt
+*.tmp
+
+.DS_Store
+viva.md
