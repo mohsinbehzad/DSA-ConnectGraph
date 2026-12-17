@@ -5,6 +5,7 @@
 
 #include "Benchmark.h"
 #include "Network.h"
+#include "Storage.h"
 
 static const char* kDataFile = "connectgraph_data.txt";
 static bool g_eof = false;
@@ -117,7 +118,7 @@ static void autocompleteDemo(Network& net, int me) {
 }
 
 static void showFriends(Network& net, int me) {
-    std::vector<int> fr(net.friendsOf(me).begin(), net.friendsOf(me).end());
+    std::vector<int> fr = net.friendsOf(me).toVector();
     std::sort(fr.begin(), fr.end(), [&](int a, int b) { return net.user(a).name < net.user(b).name; });
     std::cout << "  You have " << fr.size() << " friend(s):\n";
     for (int f : fr) std::cout << "   - " << label(net, f) << "\n";
@@ -448,7 +449,7 @@ static void seedDemo(Network& net) {
         {"ali_hamdani", "Karachi sea breeze beats everything."}};
     for (const PostRow& p : posts) net.addPost(net.findUser(p.user), p.text);
     for (int id = 0; id < (int)net.postCount(); ++id) {
-        std::vector<int> fr(net.friendsOf(net.post(id).author).begin(), net.friendsOf(net.post(id).author).end());
+        std::vector<int> fr = net.friendsOf(net.post(id).author).toVector();
         fr.erase(std::remove(fr.begin(), fr.end(), me), fr.end());  // leave the demo user's own reactions to you
         std::sort(fr.begin(), fr.end());
         bool liked = false;
@@ -529,13 +530,13 @@ static void signUp(Network& net) {
 
 int main(int argc, char** argv) {
     if (argc >= 2 && std::string(argv[1]) == "--bench") {
-        size_t n = argc >= 3 ? (size_t)std::stoul(argv[2]) : 5000;
-        bench::run(n);
+        int n = argc >= 3 ? std::atoi(argv[2]) : 5000;
+        bench::run((size_t)std::max(100, n));
         return 0;
     }
 
     Network net;
-    if (!net.load(kDataFile)) {
+    if (!Storage::load(net, kDataFile)) {
         seedDemo(net);
         std::cout << "Created demo network (" << net.userCount() << " users). Try logging in as: hamza_khan\n";
     }
@@ -560,6 +561,6 @@ int main(int argc, char** argv) {
             break;
         }
     }
-    std::cout << (net.save(kDataFile) ? "Saved to " : "Could not save to ") << kDataFile << ". Bye!\n";
+    std::cout << (Storage::save(net, kDataFile) ? "Saved to " : "Could not save to ") << kDataFile << ". Bye!\n";
     return 0;
 }

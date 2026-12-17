@@ -221,7 +221,7 @@ public:
     // How many keys start with `prefix`: two rank queries, O(log n).
     size_t countWithPrefix(const std::string& prefix) const {
         std::string upper = prefix;
-        upper.push_back((char)127);  // sorts after any normal character
+        upper.push_back((char)0xFF);  // sorts after every other byte (0xFF never occurs in UTF-8 text)
         return rank(upper) - rank(prefix);
     }
     bool isValid() const { return check(root_, nullptr, nullptr); }

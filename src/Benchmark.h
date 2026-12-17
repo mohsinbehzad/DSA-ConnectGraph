@@ -44,6 +44,7 @@ inline void row(const std::string& op, double naive, double fast, const std::str
 }
 
 inline void run(size_t n) {
+    n = std::max<size_t>(n, 100);  // the workload needs a minimum number of users
     std::mt19937 rng(2026);
     Network net;
     std::cout << "Building random network of " << n << " users...\n";
@@ -79,7 +80,7 @@ inline void run(size_t n) {
     // 2. mutual friends: nested loops vs hash-set intersection
     {
         std::vector<std::vector<int>> adjVec(U.size());
-        for (size_t i = 0; i < U.size(); ++i) adjVec[i].assign(net.friendsOf((int)i).begin(), net.friendsOf((int)i).end());
+        for (size_t i = 0; i < U.size(); ++i) adjVec[i] = net.friendsOf((int)i).toVector();
         const int P = 20000;
         std::vector<std::pair<int, int>> pairs;
         for (int i = 0; i < P; ++i) pairs.push_back({(int)(rng() % n), (int)(rng() % n)});
@@ -105,7 +106,7 @@ inline void run(size_t n) {
         size_t c1 = 0, c2 = 0;
         Timer t1;
         for (int u : sample) {
-            std::vector<int> fr(net.friendsOf(u).begin(), net.friendsOf(u).end()), res;
+            std::vector<int> fr = net.friendsOf(u).toVector(), res;
             for (int f : fr)
                 for (int g : net.friendsOf(f))
                     if (g != u && std::find(fr.begin(), fr.end(), g) == fr.end() && std::find(res.begin(), res.end(), g) == res.end())
@@ -115,7 +116,7 @@ inline void run(size_t n) {
         double naive = t1.micros() / S;
         Timer t2;
         for (int u : sample) {
-            std::unordered_set<int> res;
+            HashSet<int> res;
             for (int f : net.friendsOf(u))
                 for (int g : net.friendsOf(f))
                     if (g != u && !net.areFriends(u, g)) res.insert(g);
@@ -269,8 +270,8 @@ inline void run(size_t n) {
             net.addFriendship(0, (int)(2 + rng() % (n - 2)), false);
             net.addFriendship(1, (int)(2 + rng() % (n - 2)), false);
         }
-        std::vector<int> a(net.friendsOf(0).begin(), net.friendsOf(0).end());
-        std::vector<int> b(net.friendsOf(1).begin(), net.friendsOf(1).end());
+        std::vector<int> a = net.friendsOf(0).toVector();
+        std::vector<int> b = net.friendsOf(1).toVector();
         const int R = 50;
         size_t c1 = 0, c2 = 0;
         Timer t1;
