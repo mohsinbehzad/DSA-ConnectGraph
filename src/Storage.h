@@ -2,15 +2,18 @@
 // Saves / loads a Network as plain text. Loading rebuilds every structure through the normal insert code.
 // Not saved: activity feeds, undo history and the search cache.
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 #include "Network.h"
 
 struct Storage {
     static bool save(const Network& net, const std::string& path) {
-        std::ofstream f(path);
+        const std::string tmp = path + ".tmp";  // write a new file, then swap: a crash cannot leave half a file
+        std::ofstream f(tmp);
         if (!f) return false;
         auto name = [&](int id) -> const std::string& { return net.user(id).username; };
         f << "CONNECTGRAPH 1\n";
@@ -34,8 +37,11 @@ struct Storage {
             for (const Comment& c : p.comments) f << "C|" << newId[p.id] << '|' << name(c.author) << '|' << c.text << '\n';
         for (const auto& box : net.inbox_)
             for (const Request& r : box) f << "R|" << name(r.from) << '|' << name(r.to) << '\n';
-        f.flush();
-        return f.good();
+        f.close();
+        if (!f) return false;
+        std::error_code err;
+        std::filesystem::rename(tmp, path, err);
+        return !err;
     }
 
     static bool load(Network& net, const std::string& path) {

@@ -54,7 +54,11 @@ inline std::string sanitizeText(std::string s) {
     for (char& c : s)
         if (c == '|' || c == '\n' || c == '\r') c = (c == '|') ? '/' : ' ';
     s = trim(s);
-    if (s.size() > 280) s.resize(280);
+    if (s.size() > 280) {
+        size_t cut = 280;
+        while (cut > 0 && ((unsigned char)s[cut] & 0xC0) == 0x80) --cut;  // never cut a UTF-8 character in half
+        s.resize(cut);
+    }
     return s;
 }
 

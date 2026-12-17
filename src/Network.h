@@ -103,7 +103,8 @@ public:
     size_t edgeCount() const { return graph_.edgeCount(); }
 
     // ------------------------------------------------------------ friend requests (priority inbox)
-    bool hasPending(int a, int b) const { return sent_.count(key(a, b)) || sent_.count(key(b, a)); }
+    bool hasSent(int from, int to) const { return sent_.count(key(from, to)) > 0; }
+    bool hasPending(int a, int b) const { return hasSent(a, b) || hasSent(b, a); }
 
     ReqResult sendRequest(int from, int to) {
         if (from == to) return ReqResult::Self;
